@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Drone & Field Imagery — NCB AI Field Lab</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="hero"><div class="wrap">
+  <div class="kicker">Use case 3</div>
+  <h1>Drone &amp; Field Imagery</h1>
+  <p>Computer vision turns hours of drone, CCTV and satellite footage into counted, labelled objects — and helps map illicit poppy and cannabis patches hidden inside legitimate crops or forest.</p>
+</div></div>
+
+<main class="wrap">
+<section class="grid">
+  <div class="card"><h3>Problem</h3><p>Surveillance of a hand-off point or a 50-acre hill tract produces more imagery than any team can review.</p></div>
+  <div class="card"><h3>AI approach</h3><p><b>Object detection (DETR)</b> boxes and labels people, cars, bikes, trucks. A <b>vegetation index (ExG)</b> separates green crop from soil to estimate cultivated area.</p></div>
+  <div class="card"><h3>Outcome</h3><p>Counts and annotated frames for the surveillance log; area estimates to plan destruction drives and verify with ground teams.</p></div>
+</section>
+
+<section class="demo">
+  <h2>A. Detect objects in a surveillance photo</h2>
+  <p class="status">Upload a drone / CCTV / street photo (stays on your computer). Model ≈ 45 MB, downloads on first run.</p>
+  <label class="btn">Upload photo<input type="file" id="imgFile" accept="image/*" hidden></label>
+  <button class="secondary" id="sampleBtn">Use sample street photo</button>
+  <label class="status" style="display:inline-block;margin-left:8px">Min confidence <input type="range" id="thr" min="0.5" max="0.95" step="0.05" value="0.8"> <span id="thrV">0.80</span></label>
+  <div class="kit"><h3>Test kit</h3>
+    <a class="dl" href="https://huggingface.co/datasets/Xenova/transformers.js-docs/resolve/main/city-streets.jpg" target="_blank" rel="noopener">⬇ Sample street photo (open, then Save image)</a>
+    <ol>
+      <li>Click <b>Use sample street photo</b>. Expected: boxes and counts for <b>person</b>, <b>car</b> and <b>traffic light</b>.</li>
+      <li>Move the confidence slider to 0.6 and run again. You get more objects but more false alarms, which is the precision vs. recall trade-off.</li>
+      <li>Try your own drone or CCTV still (JPG/PNG). Overhead views of cars and people work best from about 30–60 m height.</li>
+    </ol>
+  </div>
+  <div id="st" class="status"></div>
+  <canvas id="cv" style="margin-top:10px;display:none"></canvas>
+  <div id="counts"></div>
+</section>
+
+<section class="demo">
+  <h2>B. Map green cultivation patches</h2>
+  <p class="status">Upload an overhead (drone / satellite screenshot) image. Pixels where green dominates (Excess-Green index) are painted orange and the share of the frame is estimated. A synthetic field is used if you have no image.</p>
+  <label class="btn">Upload overhead image<input type="file" id="vegFile" accept="image/*" hidden></label>
+  <button class="secondary" id="vegSample">Use sample drone field</button>
+  <div class="kit"><h3>Test kit</h3>
+    <a class="dl" href="samples/sample_drone_field.jpg" download>⬇ sample_drone_field.jpg (synthetic overhead image)</a>
+    <ol>
+      <li>Click <b>Use sample drone field</b>. Expected: 5 rectangular crop plots and 3 isolated trees are painted orange, about 40% green cover (≈1.1 ha at 200 m frame width).</li>
+      <li>Set frame width to <b>200 m</b>. The page converts the cover into hectares and acres.</li>
+      <li>Drag <b>Sensitivity</b>. Low values also pick up dry grass; high values keep only dense green crop.</li>
+      <li>For real tests, take a screenshot from Google Earth or Copernicus Browser over a farm area and upload it.</li>
+    </ol>
+  </div>
+  <label class="status" style="display:inline-block;margin-left:8px">Sensitivity <input type="range" id="exg" min="5" max="60" value="20"> <span id="exgV">20</span></label>
+  <label class="status" style="display:inline-block;margin-left:8px">Frame width on ground (m) <input type="text" id="gw" value="200" style="width:80px;display:inline-block"></label>
+  <div class="row" style="margin-top:10px"><canvas id="vegIn"></canvas><canvas id="vegOut"></canvas></div>
+  <div id="vegSt" class="status"></div>
+</section>
+
+<section>
+  <h2>AI technologies used on this page</h2>
+  <table class="tech">
+    <tr><th>Technology</th><th>What it does here</th></tr>
+    <tr><td>Computer vision: object detection</td><td>Finds and boxes each object in an image and names it (person, car, truck, motorcycle…).</td></tr>
+    <tr><td>DETR (DEtection TRansformer, ResNet-50)</td><td>Facebook AI's model that combines a CNN with a Transformer. It was trained on the COCO dataset (80 object classes) and runs in the browser via Transformers.js / ONNX.</td></tr>
+    <tr><td>Confidence thresholding</td><td>Keeps only detections above your chosen certainty.</td></tr>
+    <tr><td>Spectral vegetation index (ExG = 2G − R − B)</td><td>A pixel-level remote-sensing index that separates live vegetation from soil in RGB images. It is the RGB version of NDVI.</td></tr>
+    <tr><td>Image segmentation (threshold mask)</td><td>Turns the index into a crop / not-crop mask and converts the pixel share into an area.</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>How to scale this up</h2>
+  <div class="scale">
+    <div class="card"><div class="lvl">Level 1 · Custom detector</div><h3>Train YOLO on your own images</h3><p>Label 500–1,000 drone photos of poppy capsules, cannabis plots, packet bundles or boats. Fine-tune YOLOv8/YOLO11 (free) on one GPU. It runs in real time on drone video.</p></div>
+    <div class="card"><div class="lvl">Level 2 · Satellite crop mapping</div><h3>Time-series classification</h3><p>Use Sentinel-2 NDVI curves (Google Earth Engine) with a Random Forest or deep learning classifier. Poppy has a unique growth and flowering signature in Jan–Mar, so you can map whole districts every 5 days.</p></div>
+    <div class="card"><div class="lvl">Level 3 · Live surveillance</div><h3>Edge AI + video analytics</h3><p>Run detection on an NVIDIA Jetson on the drone or a checkpost camera. Add ANPR (number-plate reading) and object tracking to flag repeat vehicles across locations.</p></div>
+    <div class="card"><div class="lvl">National</div><h3>Shared geo-intelligence</h3><p>Combine detections with ISRO Bhuvan layers and state crop records in one GIS dashboard. Then plan destruction drives and verify on the ground.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Free tools for imagery work</h2>
+  <table class="tools">
+    <tr><th>Tool</th><th>Use</th></tr>
+    <tr><td>Google Earth Engine</td><td>Sentinel-2 time series; poppy shows a distinct NDVI curve and flowering signal Jan–Mar.</td></tr>
+    <tr><td>ISRO Bhuvan</td><td>Indian satellite layers and land-use maps; good base map for raid planning.</td></tr>
+    <tr><td>Copernicus Browser</td><td>Free 10 m Sentinel-2 imagery every ~5 days, NDVI visualisation in one click.</td></tr>
+    <tr><td>QGIS</td><td>Measure plot areas, overlay village boundaries, export maps for briefings.</td></tr>
+    <tr><td>Roboflow / YOLO (open source)</td><td>Train a custom detector (e.g. poppy capsules, packet bundles) on your own labelled photos.</td></tr>
+  </table>
+</section>
+</main>
+
+<script src="assets/common.js"></script>
+<script>
+const st=document.getElementById("st"),cv=document.getElementById("cv"),ctx=cv.getContext("2d");
+const thr=document.getElementById("thr");thr.oninput=()=>{document.getElementById("thrV").textContent=(+thr.value).toFixed(2)};
+let lastImg=null;
+function fileToImg(file){return new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.src=URL.createObjectURL(file)})}
+async function detect(img,src){
+  lastImg=img;
+  const W=Math.min(900,img.naturalWidth),H=img.naturalHeight*W/img.naturalWidth;
+  cv.width=W;cv.height=H;cv.style.display="block";ctx.drawImage(img,0,0,W,H);
+  try{
+    const det=await getPipeline("object-detection","Xenova/detr-resnet-50",st);
+    setStatus(st,"AI detecting objects…",true);
+    const res=await det(src,{threshold:+thr.value,percentage:true});
+    const counts={};
+    ctx.lineWidth=3;ctx.font="bold 14px system-ui";
+    res.forEach(r=>{
+      counts[r.label]=(counts[r.label]||0)+1;
+      const {xmin,ymin,xmax,ymax}=r.box;const x=xmin*W,y=ymin*H,w=(xmax-xmin)*W,h=(ymax-ymin)*H;
+      const c=/person/.test(r.label)?"#ff6b6b":/car|truck|bus|motorcycle|bicycle/.test(r.label)?"#f5a524":"#3ba7ff";
+      ctx.strokeStyle=c;ctx.strokeRect(x,y,w,h);
+      const t=`${r.label} ${(r.score*100).toFixed(0)}%`;ctx.fillStyle=c;ctx.fillRect(x,y-18,ctx.measureText(t).width+8,18);
+      ctx.fillStyle="#111";ctx.fillText(t,x+4,y-4);
+    });
+    document.getElementById("counts").innerHTML=`<table><tr><th>Object</th><th>Count</th></tr>${Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<tr><td>${k}</td><td>${v}</td></tr>`).join("")||"<tr><td colspan=2>Nothing above threshold — lower the confidence slider.</td></tr>"}</table>`;
+    setStatus(st,`Detected ${res.length} objects ✓`);
+  }catch(e){setStatus(st,"Detection failed: "+e.message);}
+}
+document.getElementById("imgFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;const img=await fileToImg(f);detect(img,img.src);};
+document.getElementById("sampleBtn").onclick=()=>{
+  const url="https://huggingface.co/datasets/Xenova/transformers.js-docs/resolve/main/city-streets.jpg";
+  const img=new Image();img.crossOrigin="anonymous";img.onload=()=>detect(img,url);
+  img.onerror=()=>setStatus(st,"Sample could not load — please upload your own photo.");img.src=url;setStatus(st,"Loading sample photo…",true);
+};
+
+// ---- Vegetation mask ----
+const vi=document.getElementById("vegIn"),vo=document.getElementById("vegOut"),vic=vi.getContext("2d"),voc=vo.getContext("2d");
+const exg=document.getElementById("exg");let vegReady=false;
+function synth(){
+  const W=600,H=400;vi.width=W;vi.height=H;
+  vic.fillStyle="#9b7b55";vic.fillRect(0,0,W,H);
+  let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  for(let i=0;i<9000;i++){vic.fillStyle=`rgb(${140+rnd()*40|0},${110+rnd()*35|0},${70+rnd()*30|0})`;vic.fillRect(rnd()*W,rnd()*H,3,3);}
+  [[60,50,170,120],[320,40,220,90],[110,240,140,120],[380,230,160,130]].forEach(([x,y,w,h],k)=>{
+    for(let i=0;i<w*h/6;i++){const g=120+rnd()*90|0;vic.fillStyle=`rgb(${50+rnd()*50|0},${g},${40+rnd()*40|0})`;vic.fillRect(x+rnd()*w,y+rnd()*h,4,4);}
+  });
+  vic.strokeStyle="#6e5a40";vic.lineWidth=6;vic.beginPath();vic.moveTo(0,215);vic.lineTo(W,200);vic.stroke();
+  vegReady=true;veg();
+}
+function veg(){
+  if(!vegReady)return;
+  const W=vi.width,H=vi.height;vo.width=W;vo.height=H;
+  const d=vic.getImageData(0,0,W,H),o=voc.createImageData(W,H),t=+exg.value;let n=0;
+  for(let i=0;i<d.data.length;i+=4){
+    const r=d.data[i],g=d.data[i+1],b=d.data[i+2],e=2*g-r-b;
+    if(e>t){o.data[i]=245;o.data[i+1]=165;o.data[i+2]=36;n++;}
+    else{const y=(r+g+b)/3*0.5;o.data[i]=o.data[i+1]=o.data[i+2]=y;}
+    o.data[i+3]=255;
+  }
+  voc.putImageData(o,0,0);
+  const frac=n/(W*H),gw=+document.getElementById("gw").value||0,area=gw*gw*H/W*frac;
+  document.getElementById("vegSt").innerHTML=`Green cover: <b>${(frac*100).toFixed(1)}%</b> of frame${gw?` ≈ <b>${(area/10000).toFixed(2)} ha</b> (${(area/4047).toFixed(2)} acres) if frame is ${gw} m wide`:""}. Verify on ground — ExG cannot tell poppy from wheat; use flowering-season imagery and Sentinel-2 time series for crop type.`;
+}
+exg.oninput=()=>{document.getElementById("exgV").textContent=exg.value;veg()};
+document.getElementById("gw").oninput=veg;
+function loadVeg(img){const W=Math.min(600,img.naturalWidth),H=img.naturalHeight*W/img.naturalWidth;vi.width=W;vi.height=H;vic.drawImage(img,0,0,W,H);vegReady=true;veg();}
+document.getElementById("vegSample").onclick=()=>{const i=new Image();i.onload=()=>loadVeg(i);i.onerror=synth;i.src="samples/sample_drone_field.jpg";};
+document.getElementById("vegFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;loadVeg(await fileToImg(f));};
+document.getElementById("vegSample").onclick();
+</script>
+</body>
+</html>

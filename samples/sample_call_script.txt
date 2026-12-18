@@ -1,0 +1,7 @@
+SAMPLE CALL SCRIPT — read this aloud in English and use "Record from mic" (dummy content)
+
+Caller: Hello, is the packet ready for tonight?
+Receiver: Yes, two kilos are ready. Come to the old bus stand at eleven thirty.
+Caller: I will send the payment to the same UPI account before I leave.
+Receiver: Do not call from this number again. Use the new SIM.
+Caller: Okay, the white Swift will be there. My driver Ravinder will collect it.

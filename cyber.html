@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chat Screening & Crypto Trails — NCB AI Field Lab</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="hero"><div class="wrap">
+  <div class="kicker">Use case 2</div>
+  <h1>Chat Screening &amp; Crypto Trails</h1>
+  <p>A seized phone can hold 50,000 messages. An AI language model reads every line, flags the ones that look like a deal, payment or delivery, and pulls out every UPI ID, wallet and handle for follow-up.</p>
+</div></div>
+
+<main class="wrap">
+<section class="grid">
+  <div class="card"><h3>Problem</h3><p>Sales have moved to Telegram, Instagram and darknet shops, paid in UPI mule accounts and USDT. Reading chat exports line by line takes weeks.</p></div>
+  <div class="card"><h3>AI approach</h3><p><b>Zero-shot classification</b>: an NLI model (MobileBERT-MNLI) scores each message against labels you write — no training needed. Rules add slang and identifier extraction.</p></div>
+  <div class="card"><h3>Outcome</h3><p>A short list of high-risk messages and a table of payment identifiers ready for bank / exchange requests.</p></div>
+</section>
+
+<section class="demo">
+  <h2>Screen a chat export</h2>
+  <p class="status">One message per line (WhatsApp "Export chat" text works). Dummy sample pre-loaded. Model ≈ 25 MB, downloads on first run.</p>
+  <div class="kit"><h3>Test kit</h3>
+    <a class="dl" href="samples/sample_chat_whatsapp.txt" download>⬇ sample_chat_whatsapp.txt (13 messages)</a>
+    <label class="dl" style="cursor:pointer">⬆ Upload chat .txt<input type="file" id="chatFile" accept=".txt" hidden></label>
+    <ol>
+      <li>Click <b>Run AI screening</b> on the pre-loaded chat. Expected: the rate, payment and drop-point messages rank at the top, and the birthday and cricket messages fall to the bottom.</li>
+      <li>Expected identifiers: UPI <b>rajtraders77@ybl</b>, a TRON wallet, a BTC wallet, bank account and IFSC, phone number, <b>t.me/snowpartyshop</b> and <b>@jassi_supply</b>.</li>
+      <li>Edit the <b>Labels</b> box (e.g. add <i>weapons</i> or <i>hawala</i>) and run again. The AI needs no retraining.</li>
+      <li>Copy-paste test lines:</li>
+    </ol>
+    <pre class="sample" id="extra">Bro the white powder reached, pay 30k to my gpay 9822200003
+Package will reach by DTDC courier tomorrow, tracking sent on telegram
+Send 500 USDT to 0x8f3Cf7ad23Cd3CaDbD9735AFf958023239c6A063 before dispatch
+Happy Diwali to you and family!</pre>
+    <button class="secondary" onclick="copyFrom('extra',this)">Copy test lines</button>
+    <button class="secondary" onclick="document.getElementById('chat').value+='\n'+document.getElementById('extra').textContent">Append to chat box</button>
+  </div>
+  <textarea id="chat" spellcheck="false" style="min-height:220px"></textarea>
+  <label class="status">Labels the AI should test (comma separated — edit freely):</label>
+  <input type="text" id="labels" value="selling drugs, payment or money transfer, delivery or meeting location, personal or family talk">
+  <button id="run">Run AI screening</button>
+  <div id="st" class="status"></div>
+  <div id="out"></div>
+  <div id="ids"></div>
+</section>
+
+<section>
+  <h2>AI technologies used on this page</h2>
+  <table class="tech">
+    <tr><th>Technology</th><th>What it does here</th></tr>
+    <tr><td>Transformer language model (MobileBERT)</td><td>A compact BERT model that understands sentence meaning. It runs in the browser through Transformers.js (ONNX Runtime on WebAssembly).</td></tr>
+    <tr><td>Natural Language Inference (MNLI)</td><td>The model is trained to judge whether one sentence implies another. It tests "This message is about selling drugs" against each chat line.</td></tr>
+    <tr><td>Zero-shot classification</td><td>Your labels become those hypotheses, so new categories need no training data.</td></tr>
+    <tr><td>Lexicon matching</td><td>A slang dictionary (maal, MD, chitta, etc.) boosts the risk score where the English model misses Hinglish.</td></tr>
+    <tr><td>Pattern recognition (regex)</td><td>Format rules pick out UPI IDs, IFSC codes, accounts, BTC/ETH/TRON wallets, Telegram handles and amounts.</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>How to scale this up</h2>
+  <div class="scale">
+    <div class="card"><div class="lvl">Level 1 · Better language</div><h3>Multilingual models</h3><p>Swap in IndicBERT or MuRIL (trained on Indian languages and code-mixed text) to read Hindi, Punjabi and Hinglish natively.</p></div>
+    <div class="card"><div class="lvl">Level 2 · Custom model</div><h3>Fine-tune on case data</h3><p>Label 2,000–5,000 messages from closed cases (deal, payment, logistics, benign), then fine-tune a classifier. Accuracy usually jumps well above zero-shot.</p></div>
+    <div class="card"><div class="lvl">Level 3 · Investigation assistant</div><h3>On-prem LLM + RAG</h3><p>Run an open model (Llama, Mistral or Qwen) on an internal GPU server with retrieval over all chat dumps. Officers can then ask questions like "who supplied Rocky in November?" and get answers with sources.</p></div>
+    <div class="card"><div class="lvl">Level 4 · Crypto</div><h3>Wallet intelligence</h3><p>Auto-query blockchain explorer APIs for every extracted wallet. Cluster addresses and flag exchange deposits, or integrate a licensed tool (Chainalysis, TRM) at national level.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Free tools for crypto and social-media leads</h2>
+  <table class="tools">
+    <tr><th>Tool</th><th>Use</th></tr>
+    <tr><td>Tronscan</td><td>Trace USDT-TRC20 transfers — the most common stablecoin rail in drug payments.</td></tr>
+    <tr><td>Etherscan / BscScan</td><td>Ethereum and BNB Chain wallets, token transfers, exchange deposit addresses.</td></tr>
+    <tr><td>Blockchair</td><td>Multi-chain explorer for BTC and others; address clustering hints.</td></tr>
+    <tr><td>WhatsApp/Telegram export + this page</td><td>Quick triage before full forensic tools (Cellebrite/AXIOM) report is ready.</td></tr>
+    <tr><td>Sherlock / WhatsMyName (open source)</td><td>Checks where a username is registered across hundreds of sites.</td></tr>
+  </table>
+  <div class="note" style="margin-top:12px">When a wallet sends to a known exchange (Binance, WazirX, CoinDCX, etc.), request KYC from the exchange through proper legal channels — that is usually where the real identity is.</div>
+</section>
+</main>
+
+<script src="assets/common.js"></script>
+<script>
+const SAMPLE=`[12/11/26 21:04] Rocky: bhai maal ready hai? 50 gm chahiye kal tak
+[12/11/26 21:06] Seller: 50 ka rate 1800 per gram, stuff is pure. Pay advance
+[12/11/26 21:07] Seller: send to upi rajtraders77@ybl or USDT TRC20 TQ5vXyBnf8wq3PZ4mK7tLrA9cE2dH6jNsU
+[12/11/26 21:09] Rocky: ok sent Rs 45,000 rest after delivery
+[12/11/26 21:15] Seller: drop at old bus stand parking, white Swift, 11:30 pm. Courier will call from 9733300012
+[12/11/26 22:10] Rocky: mummy ka birthday hai kal, cake order karna hai
+[12/11/26 22:40] Seller: new menu on t.me/snowpartyshop — MD, charas, weed, LSD blots available
+[12/11/26 23:02] Rocky: btc bhi chalega? bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh
+[12/11/26 23:05] Seller: yes. delete this chat after
+[13/11/26 09:12] Rocky: Good morning, meeting with family today
+[13/11/26 10:30] Rocky: did you watch the cricket match yesterday
+[13/11/26 18:45] Seller: next lot 2 kg coming from border side on Sunday, need advance 3 lakh to account 50100234567812 IFSC HDFC0001234
+[13/11/26 18:50] Rocky: will send by tonight, also contact @jassi_supply for packets`;
+const SLANG=["maal","stuff","md","mephedrone","charas","ganja","weed","hash","smack","chitta","brown sugar","coke","snow","ice","meth","lsd","blot","tabs","mdma","molly","pills","gram","gm","kg","packet","packets","pudiya","party","menu","powder","lot","border side","courier","drop","delete this chat"];
+document.getElementById("chat").value=SAMPLE;
+document.getElementById("chatFile").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{document.getElementById("chat").value=r.result;setStatus(st,"Loaded "+f.name)};r.readAsText(f);};
+const st=document.getElementById("st");
+
+function highlight(t){
+  let h=esc(t);
+  SLANG.forEach(w=>{h=h.replace(new RegExp(`\\b(${w.replace(/ /g,"\\s")})\\b`,"gi"),"<mark>$1</mark>")});
+  return h;
+}
+document.getElementById("run").onclick=async()=>{
+  const btn=document.getElementById("run");btn.disabled=true;
+  const lines=document.getElementById("chat").value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+  const labels=document.getElementById("labels").value.split(",").map(s=>s.trim()).filter(Boolean);
+  // identifiers first (instant, no AI needed)
+  const ids=extractIdentifiers(lines.join("\n"));
+  document.getElementById("ids").innerHTML=`<h3 style="margin-top:18px">Identifiers extracted (${ids.length})</h3>
+   <table><tr><th>Type</th><th>Value</th><th>Next step</th></tr>${ids.map(i=>`<tr><td>${i.type}</td><td>${esc(i.value)}</td><td>${next(i.type)}</td></tr>`).join("")}</table>`;
+  try{
+    const clf=await getPipeline("zero-shot-classification","Xenova/mobilebert-uncased-mnli",st);
+    const rows=[];
+    for(let i=0;i<lines.length;i++){
+      setStatus(st,`AI reading message ${i+1} of ${lines.length}…`,true);
+      const msg=lines[i].replace(/^\[[^\]]*\]\s*/,"");
+      const r=await clf(msg,labels,{hypothesis_template:"This message is about {}."});
+      const slang=SLANG.filter(w=>new RegExp(`\\b${w.replace(/ /g,"\\s")}\\b`,"i").test(msg)).length;
+      const top=r.labels[0],p=r.scores[0];
+      const benign=/personal|family/i.test(top);
+      const risk=benign?Math.min(0.4,slang*0.15):Math.min(1,p*0.7+slang*0.12);
+      rows.push({line:lines[i],top,p,risk});
+    }
+    rows.sort((a,b)=>b.risk-a.risk);
+    const pill=r=>r.risk>0.6?"high":r.risk>0.35?"med":"low";
+    document.getElementById("out").innerHTML=`<h3 style="margin-top:16px">Messages ranked by risk</h3>
+    <table><tr><th>Risk</th><th>AI label (confidence)</th><th>Message (slang highlighted)</th></tr>
+    ${rows.map(r=>`<tr><td><span class="pill ${pill(r)}">${(r.risk*100).toFixed(0)}</span></td><td>${esc(r.top)}<br><small class="status">${(r.p*100).toFixed(0)}%</small></td><td>${highlight(r.line)}</td></tr>`).join("")}</table>
+    <p class="status">Risk = AI label confidence + slang hits. The English model is weaker on Hinglish — slang highlighting compensates. Always read flagged messages in full context.</p>`;
+    setStatus(st,"Screening complete ✓");
+  }catch(e){setStatus(st,"AI model could not load ("+e.message+"). Identifier extraction below still works offline.");}
+  btn.disabled=false;
+};
+function next(t){
+  if(t.startsWith("UPI")||t.startsWith("Bank")||t==="IFSC")return"Sec 91 CrPC/BNSS 94 notice to bank / NPCI; check mule-account pattern";
+  if(/wallet|TRON/.test(t))return"Trace on explorer; flag exchange deposit address";
+  if(t.startsWith("Mobile"))return"CDR / CAF request; add to network graph";
+  if(t.startsWith("Telegram"))return"Preserve channel content; request subscriber data";
+  if(t.startsWith("URL"))return"Archive page, WHOIS / hosting lookup";
+  return"Record in case diary";
+}
+</script>
+</body>
+</html>

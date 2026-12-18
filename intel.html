@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CDR & Network Intelligence — NCB AI Field Lab</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/vis-network.min.js"></script>
+</head>
+<body>
+<div class="hero"><div class="wrap">
+  <div class="kicker">Use case 1</div>
+  <h1>CDR &amp; Network Intelligence</h1>
+  <p>Drug syndicates are networks. Graph AI finds who sits at the centre, who connects the cells, and who only appears at night — in seconds instead of days of manual CDR reading.</p>
+</div></div>
+
+<main class="wrap">
+<section class="grid">
+  <div class="card"><h3>Problem</h3><p>One seizure gives 5–10 phones and lakhs of CDR rows. Manually spotting the supplier behind the courier is slow and error-prone.</p></div>
+  <div class="card"><h3>AI approach</h3><p><b>Degree centrality</b> = most contacts (hub). <b>Betweenness centrality</b> = sits on paths between groups (broker). Plus <b>behaviour flags</b>: night-time and very short calls.</p></div>
+  <div class="card"><h3>Outcome</h3><p>A ranked target list and a visual chart you can put in a briefing — every flag traceable back to CDR rows.</p></div>
+</section>
+
+<section class="demo">
+  <h2>Upload CDRs, get a ranked network</h2>
+  <p class="status">CSV columns: <code>caller,receiver,datetime,duration_sec</code> (header row required). Sample data with dummy numbers is pre-loaded.</p>
+  <div class="kit"><h3>Test kit</h3>
+    <a class="dl" href="samples/sample_cdr_small.csv" download>⬇ sample_cdr_small.csv (62 calls, 1 syndicate)</a>
+    <a class="dl" href="samples/sample_cdr_medium.csv" download>⬇ sample_cdr_medium.csv (338 calls, 2 syndicates + noise)</a>
+    <ol>
+      <li>Click <b>Analyse network</b> on the pre-loaded data → number <b>9800000001</b> should rank #1 as hub.</li>
+      <li>Download <b>sample_cdr_medium.csv</b> → click <b>Upload CSV</b> → <b>Analyse</b>. Expected: two hubs, <b>9800000001</b> and <b>9611100001</b>, with handler <b>9622200002</b> bridging the two syndicates. About 120 random background numbers fall to the bottom.</li>
+      <li>Try your own export: any CSV with caller, receiver, date-time and duration columns works.</li>
+    </ol>
+  </div>
+  <textarea id="cdr" spellcheck="false"></textarea>
+  <div>
+    <button id="run">Analyse network</button>
+    <label class="btn secondary" style="background:var(--panel2);color:var(--text);border:1px solid var(--line)">Upload CSV<input type="file" id="file" accept=".csv,.txt" hidden></label>
+    <button class="secondary" id="reset">Reload sample</button>
+  </div>
+  <div id="st" class="status"></div>
+  <div id="graph" style="margin-top:12px"></div>
+  <p class="status">Node size = betweenness (broker score). Colour: <span style="color:#ff6b6b">● suspected hub</span> <span style="color:#f5a524">● broker</span> <span style="color:#3ba7ff">● courier / peripheral</span> <span style="color:#9aa8c3">● other</span></p>
+  <div id="out"></div>
+</section>
+
+<section>
+  <h2>AI technologies used on this page</h2>
+  <table class="tech">
+    <tr><th>Technology</th><th>What it does here</th></tr>
+    <tr><td>Graph analytics</td><td>Each phone number becomes a node and each call an edge, so the CDR becomes a social network.</td></tr>
+    <tr><td>Betweenness centrality (Brandes algorithm)</td><td>Finds numbers that sit on the shortest paths between groups, which is how brokers and handlers show up.</td></tr>
+    <tr><td>Degree centrality</td><td>Counts unique contacts to spot hubs.</td></tr>
+    <tr><td>Behavioural feature scoring</td><td>Night-call ratio and short-call ratio are combined with network position into a weighted risk score, a simple explainable model.</td></tr>
+    <tr><td>Rule-based role inference</td><td>Handler = night-active, short calls, 3+ contacts. Hub = directs 2+ handlers but also has a daytime social circle.</td></tr>
+    <tr><td>Force-directed graph layout (vis-network)</td><td>Physics simulation that pulls connected numbers together so cells become visible.</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>How to scale this up</h2>
+  <div class="scale">
+    <div class="card"><div class="lvl">Level 1 · Unit</div><h3>Python + NetworkX notebooks</h3><p>Same algorithms on a laptop for up to ~1 million CDR rows. Add Louvain community detection to split cells automatically.</p></div>
+    <div class="card"><div class="lvl">Level 2 · Zone</div><h3>Graph database</h3><p>Load all CDR, IPDR, bank and seizure data into Neo4j (Community edition is free) on an internal server. Officers query links across cases ("has this number appeared in any other FIR?").</p></div>
+    <div class="card"><div class="lvl">Level 3 · National</div><h3>Graph machine learning</h3><p>Train Graph Neural Networks (PyTorch Geometric) on past solved cases so the model learns the roles of kingpin, courier and mule. Link the model to NIDAAN offender data and run it on a secure GPU server.</p></div>
+    <div class="card"><div class="lvl">Always</div><h3>Governance</h3><p>Keep everything on-premise or on a government cloud (MeghRaj), keep audit logs of every query, and use role-based access.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Free tools for real casework</h2>
+  <table class="tools">
+    <tr><th>Tool</th><th>What it adds</th></tr>
+    <tr><td>Gephi</td><td>Handles 100k+ CDR edges, community detection (Louvain) to split a network into cells.</td></tr>
+    <tr><td>Python + NetworkX (Jupyter)</td><td>Scriptable centrality, common-contact and tower-dump overlap analysis.</td></tr>
+    <tr><td>KNIME Analytics</td><td>Drag-and-drop data cleaning and analysis of CDR/IPDR spreadsheets, no coding.</td></tr>
+    <tr><td>QGIS</td><td>Plot cell-tower locations from CDRs on a map to show movement.</td></tr>
+  </table>
+  <div class="note" style="margin-top:12px">Tip: run tower-dump overlap — numbers present at <b>two or more</b> seizure locations within the same time window are strong leads.</div>
+</section>
+</main>
+
+<script src="assets/common.js"></script>
+<script>
+const KING="9800000001", B1="9811100002", B2="9822200003";
+const C=["9733300011","9733300012","9733300013","9744400014","9744400015","9744400016"];
+const BUY=["9900011101","9900011102","9900011103","9900011104","9900011105","9900011106","9900011107","9900011108"];
+const FAM=["9555500001","9555500002","9555500003"];
+function sample(){
+  const rows=["caller,receiver,datetime,duration_sec"];
+  let d=1;
+  const add=(a,b,h,dur)=>{rows.push(`${a},${b},2026-11-${String(1+(d++%27)).padStart(2,"0")} ${String(h).padStart(2,"0")}:${String((d*7)%60).padStart(2,"0")},${dur}`)};
+  for(let i=0;i<6;i++){add(KING,B1,23,25);add(B2,KING,1,18);}
+  C.slice(0,3).forEach(c=>{for(let i=0;i<4;i++)add(B1,c,0,12);});
+  C.slice(3).forEach(c=>{for(let i=0;i<4;i++)add(B2,c,2,15);});
+  add(B1,B2,22,40);add(B2,B1,23,30);
+  BUY.forEach((b,i)=>{add(b,C[i%6],20,35);add(C[i%6],b,21,20);});
+  FAM.forEach(f=>{add(KING,f,11,420);add(f,KING,18,600);});
+  add(FAM[0],FAM[1],10,300);add(C[0],FAM[2],14,200);
+  return rows.join("\n");
+}
+const ta=document.getElementById("cdr"), st=document.getElementById("st");
+ta.value=sample();
+document.getElementById("reset").onclick=()=>{ta.value=sample();};
+document.getElementById("file").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{ta.value=r.result;setStatus(st,`Loaded ${f.name}`)};r.readAsText(f);};
+
+function parse(text){
+  const lines=text.trim().split(/\r?\n/);const hdr=lines.shift().toLowerCase().split(",").map(s=>s.trim());
+  const ix=n=>hdr.findIndex(h=>h.includes(n));
+  const ia=ix("caller")>=0?ix("caller"):0, ib=ix("receiver")>=0?ix("receiver"):1, it=ix("date")>=0?ix("date"):2, id=ix("dur")>=0?ix("dur"):3;
+  return lines.map(l=>l.split(",").map(s=>s.trim())).filter(c=>c[ia]&&c[ib]).map(c=>({a:c[ia],b:c[ib],t:c[it]||"",dur:+c[id]||0}));
+}
+function betweenness(nodes,adj){ // Brandes, unweighted, undirected
+  const CB={};nodes.forEach(v=>CB[v]=0);
+  for(const s of nodes){
+    const S=[],P={},sig={},dist={};nodes.forEach(v=>{P[v]=[];sig[v]=0;dist[v]=-1});
+    sig[s]=1;dist[s]=0;const Q=[s];
+    while(Q.length){const v=Q.shift();S.push(v);for(const w of adj[v]){if(dist[w]<0){dist[w]=dist[v]+1;Q.push(w)}if(dist[w]===dist[v]+1){sig[w]+=sig[v];P[w].push(v)}}}
+    const del={};nodes.forEach(v=>del[v]=0);
+    while(S.length){const w=S.pop();for(const v of P[w])del[v]+=sig[v]/sig[w]*(1+del[w]);if(w!==s)CB[w]+=del[w];}
+  }
+  const n=nodes.length,norm=n>2?(n-1)*(n-2):1;nodes.forEach(v=>CB[v]=CB[v]/norm);return CB;
+}
+document.getElementById("run").onclick=()=>{
+  const rows=parse(ta.value);if(!rows.length){setStatus(st,"No valid rows found.");return;}
+  const adj={},stats={};
+  const S=n=>stats[n]||(stats[n]={calls:0,night:0,short:0,dur:0});
+  for(const r of rows){
+    (adj[r.a]=adj[r.a]||new Set()).add(r.b);(adj[r.b]=adj[r.b]||new Set()).add(r.a);
+    const h=+((r.t.split(" ")[1]||"12").split(":")[0]);
+    for(const n of [r.a,r.b]){const s=S(n);s.calls++;s.dur+=r.dur;if(h>=22||h<5)s.night++;if(r.dur<30)s.short++;}
+  }
+  const nodes=Object.keys(adj);Object.keys(adj).forEach(k=>adj[k]=[...adj[k]]);
+  const bc=betweenness(nodes,adj);
+  const maxDeg=Math.max(...nodes.map(n=>adj[n].length)), maxBc=Math.max(...nodes.map(n=>bc[n]))||1;
+  const res=nodes.map(n=>{
+    const s=stats[n],deg=adj[n].length,nightR=s.night/s.calls,shortR=s.short/s.calls;
+    const structural=0.5*(bc[n]/maxBc)+0.5*(deg/maxDeg), behaviour=(nightR+shortR)/2;
+    let score=0.4*structural+0.6*behaviour, role="Other";
+    if(nightR>0.6&&shortR>0.6&&deg>=3){role="Broker / handler";score+=0.15;}
+    else if(nightR>0.3&&shortR>0.3) role="Courier / distributor";
+    return {n,deg,bc:bc[n],nightR,shortR,score,calls:s.calls,role};
+  });
+  // hub: directs 2+ handlers, but also has a normal (daytime) circle, so its night ratio is mixed
+  const byN=Object.fromEntries(res.map(r=>[r.n,r]));
+  res.forEach(r=>{const ctl=adj[r.n].filter(x=>byN[x].role.startsWith("Broker")).length;
+    if(ctl>=2&&r.nightR>0.2&&r.nightR<0.8&&r.deg>=5){r.role="Suspected hub / supplier";r.score+=0.35;}});
+  res.forEach(r=>r.score=Math.min(1,r.score));
+  res.sort((x,y)=>y.score-x.score);
+  const col={"Suspected hub / supplier":"#ff6b6b","Broker / handler":"#f5a524","Courier / distributor":"#3ba7ff","Other":"#6b7a99"};
+  // graph
+  const edgeCount={};rows.forEach(r=>{const k=[r.a,r.b].sort().join("|");edgeCount[k]=(edgeCount[k]||0)+1});
+  if(window.vis){const vn=new vis.DataSet(res.map(r=>({id:r.n,label:r.n.slice(-4),title:`${r.n}\n${r.role}\nContacts: ${r.deg}`,value:5+r.bc*200,color:col[r.role],font:{color:"#e6ecf7"}})));
+  const ve=new vis.DataSet(Object.entries(edgeCount).map(([k,c])=>{const[a,b]=k.split("|");return{from:a,to:b,value:c,color:{color:"#3a4a6d"}}}));
+  new vis.Network(document.getElementById("graph"),{nodes:vn,edges:ve},{nodes:{shape:"dot",scaling:{min:8,max:40}},edges:{scaling:{min:1,max:6}},physics:{stabilization:{iterations:200}}});}
+  else document.getElementById("graph").innerHTML="<p class='status' style='padding:10px'>Graph library could not load (offline?). Table below still works.</p>";
+  const pill=r=>r.score>0.5?"high":r.score>0.3?"med":"low";
+  document.getElementById("out").innerHTML=`<h3 style="margin-top:16px">Ranked target list (${rows.length} calls, ${nodes.length} numbers)</h3>
+  <table><tr><th>#</th><th>Number</th><th>Likely role</th><th>Priority</th><th>Contacts</th><th>Broker score</th><th>Night calls</th><th>Short calls (&lt;30s)</th></tr>
+  ${res.slice(0,15).map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.n)}</td><td>${r.role}</td><td><span class="pill ${pill(r)}">${(r.score*100).toFixed(0)}</span></td><td>${r.deg}</td><td>${r.bc.toFixed(3)}</td><td>${(r.nightR*100).toFixed(0)}%</td><td>${(r.shortR*100).toFixed(0)}%</td></tr>`).join("")}</table>
+  <p class="status">Score = 40% network position (betweenness + contacts) + 60% behaviour (night and short calls). Handlers get a boost, and a number that directs two or more handlers while keeping a normal daytime circle is flagged as the hub. Roles are hypotheses for the investigator to verify.</p>`;
+  setStatus(st,"Analysis complete ✓");
+};
+</script>
+</body>
+</html>

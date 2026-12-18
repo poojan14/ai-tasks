@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Case Work & NDPS Compliance — NCB AI Field Lab</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="hero"><div class="wrap">
+  <div class="kicker">Use case 4</div>
+  <h1>Case Work &amp; NDPS Compliance</h1>
+  <p>Paperwork wins or loses NDPS cases. AI reads scanned documents, pulls out every name, place and identifier, transcribes audio, and a checklist guards against the procedural lapses that most often lead to acquittal.</p>
+</div></div>
+
+<main class="wrap">
+<section class="grid">
+  <div class="card"><h3>Problem</h3><p>Seizure memos, bills of lading, courier manifests and call recordings arrive as scans and audio. Re-typing them delays analysis; one missed Sec 50 / 52A step can sink a strong case.</p></div>
+  <div class="card"><h3>AI approach</h3><p><b>OCR</b> (Tesseract) → text. <b>Named-entity recognition</b> (BERT-NER) → people, places, organisations. <b>Whisper</b> → speech to text. Rules → phones, UPI, accounts.</p></div>
+  <div class="card"><h3>Outcome</h3><p>Searchable text, an entity index for the case diary, transcripts for review, and a compliance record before the chargesheet.</p></div>
+</section>
+
+<section class="demo">
+  <h2>A. Scan → text → entities</h2>
+  <p class="status">Upload a scanned page / photo for OCR, or edit the dummy seizure note below. NER model ≈ 110 MB (first run only).</p>
+  <div class="kit"><h3>Test kit</h3>
+    <a class="dl" href="samples/sample_seizure_note_scan.jpg" download>⬇ sample_seizure_note_scan.jpg (scanned, slightly tilted)</a>
+    <ol>
+      <li>Click <b>OCR the sample scan</b>, or download the image and upload it. The text box fills with the recognised text in about 10–20 seconds.</li>
+      <li>Click <b>Extract entities with AI</b>. Expected people: Arjun Mehta, Ravinder Singh, Mohan Lal, Suresh Kumar and Jaspreet. Expected places: Amritsar, Tarn Taran and Ferozepur. Expected organisation: Royal Courier Services.</li>
+      <li>Expected identifiers: mobile 9733300012, UPI rajtraders77@ybl, account 50100234567812, IFSC HDFC0001234 and Rs 4,50,000.</li>
+      <li>Or photograph any printed page with your phone and upload it.</li>
+    </ol>
+  </div>
+  <label class="btn">Upload scan for OCR<input type="file" id="ocrFile" accept="image/*" hidden></label>
+  <button class="secondary" id="ocrSample">OCR the sample scan</button>
+  <div id="ocrSt" class="status"></div>
+  <textarea id="doc" spellcheck="false" style="min-height:180px"></textarea>
+  <button id="ner">Extract entities with AI</button>
+  <div id="nerSt" class="status"></div>
+  <div class="row"><div id="nerOut"></div><div id="idOut"></div></div>
+</section>
+
+<section class="demo">
+  <h2>B. Transcribe audio with Whisper</h2>
+  <p class="status">Upload a short English audio clip (mp3 / wav / m4a, under ~2 min) or record from the mic. Model ≈ 40 MB. For Hindi and regional languages use Bhashini or Whisper "small"/"medium" offline.</p>
+  <label class="btn">Upload audio<input type="file" id="audFile" accept="audio/*" hidden></label>
+  <button class="secondary" id="rec">● Record from mic</button>
+  <button class="secondary" id="audSample">Use sample audio clip</button>
+  <div class="kit"><h3>Test kit</h3>
+    <a class="dl" href="https://huggingface.co/datasets/Xenova/transformers.js-docs/resolve/main/jfk.wav" target="_blank" rel="noopener">⬇ Sample audio jfk.wav (11 s public-domain speech)</a>
+    <a class="dl" href="samples/sample_call_script.txt" download>⬇ sample_call_script.txt</a>
+    <ol>
+      <li>Click <b>Use sample audio clip</b>. Expected transcript: "…ask not what your country can do for you, ask what you can do for your country."</li>
+      <li>Click <b>Record from mic</b>, read the dummy call script below aloud, then click <b>Stop</b>. The transcript appears with timestamps.</li>
+      <li>Paste the transcript into box A above and run entity extraction, which chains speech, text and entities together.</li>
+    </ol>
+    <pre class="sample" id="script">Caller: Hello, is the packet ready for tonight?
+Receiver: Yes, two kilos are ready. Come to the old bus stand at eleven thirty.
+Caller: I will send the payment to the same UPI account before I leave.
+Receiver: Do not call from this number again. Use the new SIM.
+Caller: Okay, the white Swift will be there. My driver Ravinder will collect it.</pre>
+  </div>
+  <div id="audSt" class="status"></div>
+  <textarea id="trans" placeholder="Transcript will appear here…" style="min-height:100px"></textarea>
+</section>
+
+<section class="demo">
+  <h2>C. NDPS procedural compliance checklist</h2>
+  <p class="status">Tick each step completed. Progress and gaps update live; use "Copy report" to paste into the case file. (Training reference — verify against current law, rules and SOPs.)</p>
+  <div class="bar"><i id="prog" style="width:0"></i></div>
+  <div id="score" class="status"></div>
+  <div class="checklist" id="cl"></div>
+  <button id="copy">Copy gap report</button>
+</section>
+
+<section>
+  <h2>AI technologies used on this page</h2>
+  <table class="tech">
+    <tr><th>Technology</th><th>What it does here</th></tr>
+    <tr><td>OCR: Tesseract 5 (LSTM neural network)</td><td>Reads printed characters from scans and photos. Tesseract.js runs it in the browser through WebAssembly.</td></tr>
+    <tr><td>Named-Entity Recognition: BERT-base-NER</td><td>A Transformer model fine-tuned on the CoNLL-2003 dataset. It tags each word as Person, Location, Organisation or Misc.</td></tr>
+    <tr><td>Speech recognition: Whisper-tiny (OpenAI)</td><td>An encoder-decoder Transformer trained on 680,000 hours of audio. It turns speech into text with timestamps.</td></tr>
+    <tr><td>Rule-based information extraction</td><td>Regex patterns for phones, UPI, accounts, IFSC and amounts. Rules are exact where AI may hallucinate.</td></tr>
+    <tr><td>Expert-system checklist</td><td>Encodes NDPS procedure as rules and computes a compliance score.</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>How to scale this up</h2>
+  <div class="scale">
+    <div class="card"><div class="lvl">Level 1 · Indian languages</div><h3>Bigger and Indic models</h3><p>Use Whisper-medium/large or IndicWhisper for Hindi and Punjabi calls, Tesseract with Hindi packs or IndicOCR for Devanagari scans, and Bhashini APIs for translation.</p></div>
+    <div class="card"><div class="lvl">Level 2 · Batch pipeline</div><h3>Folder-in, index-out</h3><p>A Python service on an internal server watches a folder and does OCR, transcription and NER on every new file. Results go into a search engine (OpenSearch/Elasticsearch) so any name or number can be found across all cases in seconds.</p></div>
+    <div class="card"><div class="lvl">Level 3 · Drafting assistant</div><h3>On-prem LLM with RAG</h3><p>An open LLM on a secure GPU server drafts case summaries, seizure memos and chargesheet sections from the indexed documents, citing the source file and page. An officer always reviews and signs.</p></div>
+    <div class="card"><div class="lvl">Level 4 · Compliance</div><h3>Workflow integration</h3><p>Build the NDPS checklist into the case-management system (CCTNS/e-Sakshya). Deadlines (Sec 42 72 h, Sec 57 48 h) then trigger alerts automatically, and every step is time-stamped.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Free tools for documentation</h2>
+  <table class="tools">
+    <tr><th>Tool</th><th>Use</th></tr>
+    <tr><td>Bhashini (bhashini.gov.in)</td><td>Translate statements and documents across 22 Indian languages; speech-to-text.</td></tr>
+    <tr><td>Whisper / Buzz (desktop app)</td><td>Fully offline transcription of long call recordings on a laptop.</td></tr>
+    <tr><td>Tesseract / OCRmyPDF</td><td>Make whole scanned case files searchable, including Hindi (hin) language pack.</td></tr>
+    <tr><td>HashMyFiles / sha256sum</td><td>Hash digital evidence for chain of custody and BSA Sec 63 certificates.</td></tr>
+  </table>
+</section>
+</main>
+
+<script src="assets/common.js"></script>
+<script>
+document.getElementById("doc").value=`SEIZURE NOTE (DUMMY DATA FOR TRAINING)
+On 14 November 2026 at about 23:40 hrs, acting on information received by Inspector Arjun Mehta, a team of the Zonal Unit intercepted a white Maruti Swift near the Old Bus Stand, Amritsar. The driver, Ravinder Singh, aged 29, resident of Tarn Taran, was informed of his right under Section 50 NDPS Act. In the presence of independent witnesses Mohan Lal and Suresh Kumar, 1.2 kg heroin was recovered from the dashboard cavity. Mobile 9733300012 and a slip bearing UPI rajtraders77@ybl and account 50100234567812 IFSC HDFC0001234 were seized. The consignment was allegedly sent by one Jaspreet alias Jassi from Ferozepur and payment of Rs 4,50,000 was to be made via Royal Courier Services.`;
+
+// --- OCR ---
+let tessLoaded=null;
+function loadTess(){return tessLoaded||(tessLoaded=new Promise((res,rej)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";s.onload=res;s.onerror=rej;document.head.append(s)}));}
+document.getElementById("ocrFile").onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;const s=document.getElementById("ocrSt");
+  try{setStatus(s,"Loading OCR engine…",true);await loadTess();
+    const r=await Tesseract.recognize(f,"eng",{logger:m=>{if(m.status)setStatus(s,`${m.status} ${m.progress?Math.round(m.progress*100)+"%":""}`,true)}});
+    document.getElementById("doc").value=r.data.text;setStatus(s,`OCR done ✓ (confidence ${Math.round(r.data.confidence)}%). Review the text, then extract entities.`);
+  }catch(err){setStatus(s,"OCR failed: "+((err&&err.message)||"could not load the OCR engine — check internet connection"))}
+};
+document.getElementById("ocrSample").onclick=async()=>{
+  const s=document.getElementById("ocrSt");setStatus(s,"Fetching sample scan…",true);
+  try{const b=await (await fetch("samples/sample_seizure_note_scan.jpg")).blob();
+    const dt=new DataTransfer();dt.items.add(new File([b],"sample_seizure_note_scan.jpg",{type:"image/jpeg"}));
+    const inp=document.getElementById("ocrFile");inp.files=dt.files;inp.onchange({target:inp});
+  }catch(e){setStatus(s,"Could not load sample: "+e.message)}
+};
+
+// --- NER ---
+function mergeEntities(toks){
+  const out=[];
+  for(const t of toks){
+    const type=t.entity.slice(2),isI=t.entity.startsWith("I-"),last=out[out.length-1];
+    if(last&&(isI||t.word.startsWith("##"))&&last.type===type&&t.index===last.end+1){
+      last.word+=t.word.startsWith("##")?t.word.slice(2):" "+t.word;last.end=t.index;last.scores.push(t.score);
+    }else out.push({type,word:t.word.replace(/^##/,""),end:t.index,scores:[t.score]});
+  }
+  return out;
+}
+document.getElementById("ner").onclick=async()=>{
+  const s=document.getElementById("nerSt"),text=document.getElementById("doc").value,btn=document.getElementById("ner");
+  const ids=extractIdentifiers(text);
+  document.getElementById("idOut").innerHTML=`<h3>Identifiers (rules)</h3><table><tr><th>Type</th><th>Value</th></tr>${ids.map(i=>`<tr><td>${i.type}</td><td>${esc(i.value)}</td></tr>`).join("")}</table>`;
+  btn.disabled=true;
+  try{
+    const ner=await getPipeline("token-classification","Xenova/bert-base-NER",s);
+    setStatus(s,"AI tagging entities…",true);
+    const ents=mergeEntities(await ner(text)).filter(e=>e.word.length>1);
+    const names={PER:"Person",LOC:"Place",ORG:"Organisation",MISC:"Other"};
+    const uniq={};ents.forEach(e=>{const k=e.type+"|"+e.word;const sc=e.scores.reduce((a,b)=>a+b,0)/e.scores.length;if(!uniq[k]||uniq[k]<sc)uniq[k]=sc;});
+    const rows=Object.entries(uniq).map(([k,sc])=>{const[t,w]=k.split("|");return{t,w,sc}}).sort((a,b)=>a.t.localeCompare(b.t)||b.sc-a.sc);
+    document.getElementById("nerOut").innerHTML=`<h3>Entities (AI)</h3><table><tr><th>Type</th><th>Entity</th><th>Conf.</th></tr>${rows.map(r=>`<tr><td>${names[r.t]||r.t}</td><td>${esc(r.w)}</td><td>${(r.sc*100).toFixed(0)}%</td></tr>`).join("")}</table>`;
+    setStatus(s,`Found ${rows.length} entities ✓ — the model is trained on English news, so check Indian names it may miss.`);
+  }catch(e){setStatus(s,"NER model could not load: "+e.message+". Rule-based identifiers still shown.")}
+  btn.disabled=false;
+};
+
+// --- Whisper ---
+async function transcribe(blob){
+  const s=document.getElementById("audSt");
+  try{
+    const asr=await getPipeline("automatic-speech-recognition","Xenova/whisper-tiny.en",s);
+    setStatus(s,"Decoding audio…",true);
+    const ac=new AudioContext({sampleRate:16000});
+    const buf=await ac.decodeAudioData(await blob.arrayBuffer());
+    const data=buf.getChannelData(0);
+    setStatus(s,`AI transcribing ${buf.duration.toFixed(0)} s of audio…`,true);
+    const out=await asr(data,{chunk_length_s:30,stride_length_s:5,return_timestamps:true});
+    const t=(out.chunks||[]).map(c=>`[${(c.timestamp[0]??0).toFixed(1)}s] ${c.text.trim()}`).join("\n")||out.text;
+    document.getElementById("trans").value=t;setStatus(s,"Transcript ready ✓ — verify against the original recording before quoting.");
+  }catch(e){setStatus(s,"Transcription failed: "+e.message)}
+}
+document.getElementById("audFile").onchange=e=>{const f=e.target.files[0];if(f)transcribe(f)};
+document.getElementById("audSample").onclick=async()=>{
+  const s=document.getElementById("audSt");setStatus(s,"Fetching sample audio…",true);
+  try{transcribe(await (await fetch("https://huggingface.co/datasets/Xenova/transformers.js-docs/resolve/main/jfk.wav")).blob())}
+  catch(e){setStatus(s,"Sample audio could not load — use Record from mic instead.")}
+};
+let rec=null;
+document.getElementById("rec").onclick=async function(){
+  if(rec&&rec.state==="recording"){rec.stop();this.textContent="● Record from mic";return;}
+  try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});const parts=[];rec=new MediaRecorder(stream);
+    rec.ondataavailable=e=>parts.push(e.data);rec.onstop=()=>{stream.getTracks().forEach(t=>t.stop());transcribe(new Blob(parts,{type:rec.mimeType}))};
+    rec.start();this.textContent="■ Stop recording";setStatus(document.getElementById("audSt"),"Recording… speak in English",true);
+  }catch(e){setStatus(document.getElementById("audSt"),"Microphone not available: "+e.message)}
+};
+
+// --- NDPS checklist ---
+const STEPS=[
+ ["Sec 42(1)","Prior information reduced to writing","Record source information before acting, or grounds why it could not be done."],
+ ["Sec 42(2)","Copy sent to immediate superior within 72 hours","Keep dispatch proof with date and time."],
+ ["Sec 42 proviso / 43","Grounds recorded for search between sunset and sunrise / without warrant","Note why delay would allow evidence to be concealed or the offender to escape."],
+ ["Sec 50","Suspect told of right to be searched before a Gazetted Officer or Magistrate","Applies to personal search; give it in writing, in a language understood, and record the reply."],
+ ["BNSS Sec 105","Search and seizure recorded by audio-video means","Preserve original file; record hash value."],
+ ["Witnesses","Independent witnesses present; seizure memo / panchnama signed on the spot","Note why if local witnesses refused."],
+ ["Sec 52(1)","Arrested person informed of grounds of arrest","Also inform a relative/friend; produce before Magistrate within 24 hours."],
+ ["Sec 55","Seized goods sealed and deposited with officer in charge, seal impression recorded","Maintain malkhana register entries."],
+ ["Sec 52A + 2022 Rules","Inventory, photographs and samples drawn/certified in presence of a Magistrate","Follow NDPS (Seizure, Storage, Sampling and Disposal) Rules, 2022."],
+ ["Quantity","Small / intermediate / commercial quantity determined as per notification","Based on the drug, not just gross weight of the mixture where rules say otherwise."],
+ ["FSL / CRCL","Samples dispatched to lab with forwarding letter and test memo","Track and file the lab report before chargesheet."],
+ ["Sec 57","Full report of arrest and seizure to immediate superior within 48 hours",""],
+ ["Sec 67 / Tofan Singh","Statements are not relied on as confession; independent corroboration collected","Statements to NDPS officers are inadmissible as confessions (Tofan Singh, SC 2020)."],
+ ["Digital evidence","Phones imaged, hash recorded, BSA Sec 63 certificate prepared","Use forensic copies for AI analysis, never the original."],
+ ["Financial trail","Bank / UPI / crypto identifiers sent for freezing and Chapter VA (Sec 68) action","Illegally acquired property investigation in parallel."]
+];
+const cl=document.getElementById("cl");
+cl.innerHTML=STEPS.map((s,i)=>`<label><input type="checkbox" data-i="${i}"><span><b>${s[0]}</b> — ${s[1]}<small>${s[2]}</small></span></label>`).join("");
+function upd(){
+  const boxes=[...cl.querySelectorAll("input")],done=boxes.filter(b=>b.checked).length;
+  document.getElementById("prog").style.width=(done/STEPS.length*100)+"%";
+  document.getElementById("score").textContent=`${done} of ${STEPS.length} steps recorded${done<STEPS.length?" — "+(STEPS.length-done)+" gaps to fix before chargesheet":" — all clear ✓"}`;
+}
+cl.onchange=upd;upd();
+document.getElementById("copy").onclick=()=>{
+  const boxes=[...cl.querySelectorAll("input")];
+  const txt="NDPS COMPLIANCE CHECK\n"+STEPS.map((s,i)=>`[${boxes[i].checked?"X":" "}] ${s[0]} — ${s[1]}`).join("\n");
+  navigator.clipboard.writeText(txt).then(()=>document.getElementById("score").textContent="Report copied to clipboard ✓",()=>alert(txt));
+};
+</script>
+</body>
+</html>

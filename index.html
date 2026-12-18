@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NCB AI Field Lab — Practical AI for Narcotics Enforcement</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="hero"><div class="wrap">
+  <div class="kicker">Hands-on training showcase</div>
+  <h1>Practical AI for Narcotics Control Officers</h1>
+  <p>Four real investigation problems, four free AI demos you can try right now in this browser. No login, no API key, no data leaves your computer.</p>
+</div></div>
+
+<main class="wrap">
+<section>
+  <h2>Pick a use case</h2>
+  <div class="grid">
+    <a class="card" href="intel.html"><span class="num">1</span><h3>CDR &amp; Network Intelligence</h3>
+      <p>Upload call records → the AI draws the network and ranks kingpins, brokers and couriers by graph centrality.</p>
+      <span class="tag">Graph AI</span><span class="tag">CSV upload</span></a>
+    <a class="card" href="cyber.html"><span class="num">2</span><h3>Chat Screening &amp; Crypto Trails</h3>
+      <p>Paste seized WhatsApp / Telegram chats → an AI language model flags drug-sale, payment and delivery messages and pulls UPI IDs and wallets.</p>
+      <span class="tag">Zero-shot NLP</span><span class="tag">Wallet extraction</span></a>
+    <a class="card" href="field.html"><span class="num">3</span><h3>Drone &amp; Field Imagery</h3>
+      <p>Upload a drone or CCTV photo → AI object detection labels vehicles and people; a vegetation mask highlights crop patches.</p>
+      <span class="tag">Computer vision</span><span class="tag">Crop mapping</span></a>
+    <a class="card" href="casework.html"><span class="num">4</span><h3>Case Work &amp; NDPS Compliance</h3>
+      <p>OCR a scanned document, auto-extract names and identifiers, transcribe audio with Whisper, and run an NDPS procedure checklist.</p>
+      <span class="tag">OCR</span><span class="tag">NER</span><span class="tag">Speech-to-text</span></a>
+  </div>
+</section>
+
+<section>
+  <h2>Test kit: everything you need to try each demo</h2>
+  <div class="kit"><h3>Download sample files (all dummy data)</h3>
+    <a class="dl" href="samples/sample_cdr_small.csv" download>⬇ CDR small (CSV)</a>
+    <a class="dl" href="samples/sample_cdr_medium.csv" download>⬇ CDR medium (CSV)</a>
+    <a class="dl" href="samples/sample_chat_whatsapp.txt" download>⬇ WhatsApp chat export (TXT)</a>
+    <a class="dl" href="samples/sample_drone_field.jpg" download>⬇ Drone field image (JPG)</a>
+    <a class="dl" href="samples/sample_seizure_note_scan.jpg" download>⬇ Scanned seizure note (JPG)</a>
+    <a class="dl" href="samples/sample_call_script.txt" download>⬇ Call script to read aloud (TXT)</a>
+    <ol>
+      <li>Every page also has its sample pre-loaded and a one-click "Use sample" button. Use the files to practise the <b>upload</b> flow.</li>
+      <li>Each Test kit box lists the <b>expected result</b>, so trainees can check the AI's output.</li>
+      <li>First AI run on each page downloads the model (25–110 MB). Use a good connection once; after that it's cached.</li>
+    </ol>
+  </div>
+</section>
+
+<section>
+  <h2>AI technologies covered</h2>
+  <table class="tech">
+    <tr><th>Technology</th><th>Page</th><th>Model / method</th></tr>
+    <tr><td>Graph analytics &amp; centrality</td><td>CDR &amp; Networks</td><td>Brandes betweenness, degree, behavioural scoring</td></tr>
+    <tr><td>Natural Language Processing: zero-shot classification</td><td>Chat &amp; Crypto</td><td>MobileBERT trained on MNLI</td></tr>
+    <tr><td>Information extraction</td><td>Chat &amp; Crypto, Case Work</td><td>Regex patterns + BERT-base-NER</td></tr>
+    <tr><td>Computer vision: object detection</td><td>Drone &amp; Imagery</td><td>DETR ResNet-50 (COCO)</td></tr>
+    <tr><td>Remote sensing</td><td>Drone &amp; Imagery</td><td>Excess-Green vegetation index + threshold segmentation</td></tr>
+    <tr><td>Optical character recognition</td><td>Case Work</td><td>Tesseract 5 LSTM</td></tr>
+    <tr><td>Speech-to-text</td><td>Case Work</td><td>Whisper-tiny (OpenAI)</td></tr>
+    <tr><td>In-browser AI runtime</td><td>All</td><td>Transformers.js + ONNX Runtime Web (WebAssembly / WebGPU)</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>Scaling roadmap: from demo to department-wide system</h2>
+  <div class="scale">
+    <div class="card"><div class="lvl">Stage 1 · Now</div><h3>Browser demos</h3><p>Free, private, zero setup. Good for training and small cases.</p></div>
+    <div class="card"><div class="lvl">Stage 2 · Unit</div><h3>Offline laptop toolkit</h3><p>Python notebooks, Gephi, Whisper and Tesseract on an air-gapped laptop. Handles lakhs of records.</p></div>
+    <div class="card"><div class="lvl">Stage 3 · Zone</div><h3>Internal AI server</h3><p>A GPU server running batch OCR, transcription and NER, a graph database (Neo4j) and a search index (OpenSearch), shared securely by the zone.</p></div>
+    <div class="card"><div class="lvl">Stage 4 · National</div><h3>Integrated intelligence platform</h3><p>Fine-tuned Indic models, an on-prem LLM with retrieval over all cases, links to NIDAAN/CCTNS, plus audit logs and role-based access, on government cloud.</p></div>
+  </div>
+  <p class="status">Each topic page has its own detailed "How to scale this up" section.</p>
+</section>
+
+<section>
+  <h2>How the demos work</h2>
+  <div class="grid">
+    <div class="card"><h3>🧠 Open-source models</h3><p>Models such as BERT, DETR, Whisper and Flan-T5 are loaded with <b>Transformers.js</b> and run on your own CPU/GPU via WebAssembly.</p></div>
+    <div class="card"><h3>🔒 Private by design</h3><p>Text, images and audio are processed locally. Only the model files are downloaded (once, then cached by the browser).</p></div>
+    <div class="card"><h3>💸 Free forever</h3><p>No subscription, no account. Works on a normal laptop with Chrome or Edge. First model load needs internet.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Responsible AI — ground rules for officers</h2>
+  <div class="note warn">
+    <b>1.</b> Never paste real case data, CDRs or suspect details into public chatbots (ChatGPT, Gemini, etc.) — use offline/in-browser or departmentally approved tools.<br>
+    <b>2.</b> AI output is a <b>lead, not evidence</b>. Every flag must be verified by an officer and backed by original records.<br>
+    <b>3.</b> Keep the original file untouched; analyse copies and record the hash (SHA-256) for chain of custody.<br>
+    <b>4.</b> Document which tool and version produced any analysis you rely on in a report.<br>
+    <b>5.</b> Models can be biased or wrong on Indian names, slang and regional languages — treat low-confidence results with caution.
+  </div>
+</section>
+
+<section>
+  <h2>Free AI tools worth knowing</h2>
+  <table class="tools">
+    <tr><th>Tool</th><th>Use</th><th>Cost</th></tr>
+    <tr><td>Gephi</td><td>Network / link analysis of CDR and transaction data</td><td>Free, open source</td></tr>
+    <tr><td>Maltego CE</td><td>OSINT link mapping (domains, e-mails, social handles)</td><td>Free community edition</td></tr>
+    <tr><td>Bhashini</td><td>Indian-language translation and speech-to-text (Govt. of India)</td><td>Free</td></tr>
+    <tr><td>Whisper (OpenAI, open source)</td><td>Offline audio transcription of calls / interrogations</td><td>Free</td></tr>
+    <tr><td>Tesseract OCR</td><td>Text from scanned FIRs, seizure memos, bills of lading</td><td>Free</td></tr>
+    <tr><td>Google Earth Engine / ISRO Bhuvan / Copernicus Browser</td><td>Satellite imagery for illicit cultivation mapping</td><td>Free for non-commercial use</td></tr>
+    <tr><td>Blockchain explorers (Blockchair, Tronscan, Etherscan)</td><td>Tracing crypto wallet transactions</td><td>Free</td></tr>
+  </table>
+</section>
+</main>
+<script src="assets/common.js"></script>
+</body>
+</html>
