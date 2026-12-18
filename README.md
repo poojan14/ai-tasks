@@ -1,25 +1,13 @@
 # NCB AI Field Lab
 
-A training site with 5 pages showing practical AI use cases for narcotics enforcement officers. Every demo is free and runs in the browser.
+Three free AI demos that run in the browser, with sample files to test them.
 
-| Page | Live demo |
+| Page | Demo |
 |---|---|
-| index.html | Overview and responsible-AI rules |
-| intel.html | CDR upload → network graph + centrality ranking |
-| cyber.html | Zero-shot AI chat screening + UPI / crypto wallet extraction |
-| field.html | DETR object detection + vegetation (ExG) crop mask |
-| casework.html | OCR, BERT-NER, Whisper speech-to-text, NDPS checklist |
+| intel.html | CDR → network graph + hub, handler and courier ranking |
+| cyber.html | Zero-shot AI chat screening + UPI / wallet extraction |
+| field.html | DETR object detection + crop green-cover mapping |
 
-## Test files
-The `samples/` folder holds dummy CDRs, a chat export, a drone image, a scanned seizure note and a call script. Each page has a Test kit box with download links and the expected results.
+`index.html` redirects to `intel.html`. Sample files are in `samples/`.
 
-## Deploy on GitHub Pages
-1. Create a new public repository, e.g. `ncb-ai-lab`.
-2. Upload every file in this folder (keep the `assets/` folder) to the root of the repository.
-3. Go to **Settings → Pages → Source: Deploy from a branch → main / (root) → Save**.
-4. After about 1 minute the site is live at `https://<your-username>.github.io/ncb-ai-lab/`.
-
-## Notes
-- AI models load from jsDelivr and Hugging Face the first time (25–110 MB each); after that the browser caches them.
-- Use Chrome or Edge on a laptop. Office networks that block huggingface.co will stop the AI parts; the rule-based parts still work.
-- All data shown on the site is dummy data. Never upload real case material to a public site.
+Deploy: upload all files to the repository root, then go to Settings → Pages → main / root.

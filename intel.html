@@ -8,78 +8,54 @@
 </head>
 <body>
 <div class="hero"><div class="wrap">
-  <div class="kicker">Use case 1</div>
+  <div class="kicker">Use case 1 · Graph AI</div>
   <h1>CDR &amp; Network Intelligence</h1>
-  <p>Drug syndicates are networks. Graph AI finds who sits at the centre, who connects the cells, and who only appears at night — in seconds instead of days of manual CDR reading.</p>
+  <p>Upload call records. The AI maps the network and ranks the hub, handlers and couriers.</p>
 </div></div>
-
 <main class="wrap">
-<section class="grid">
-  <div class="card"><h3>Problem</h3><p>One seizure gives 5–10 phones and lakhs of CDR rows. Manually spotting the supplier behind the courier is slow and error-prone.</p></div>
-  <div class="card"><h3>AI approach</h3><p><b>Degree centrality</b> = most contacts (hub). <b>Betweenness centrality</b> = sits on paths between groups (broker). Plus <b>behaviour flags</b>: night-time and very short calls.</p></div>
-  <div class="card"><h3>Outcome</h3><p>A ranked target list and a visual chart you can put in a briefing — every flag traceable back to CDR rows.</p></div>
-</section>
-
 <section class="demo">
-  <h2>Upload CDRs, get a ranked network</h2>
-  <p class="status">CSV columns: <code>caller,receiver,datetime,duration_sec</code> (header row required). Sample data with dummy numbers is pre-loaded.</p>
-  <div class="kit"><h3>Test kit</h3>
-    <a class="dl" href="samples/sample_cdr_small.csv" download>⬇ sample_cdr_small.csv (62 calls, 1 syndicate)</a>
-    <a class="dl" href="samples/sample_cdr_medium.csv" download>⬇ sample_cdr_medium.csv (338 calls, 2 syndicates + noise)</a>
+  <h2>Upload CDRs → ranked network</h2>
+  <div class="kit">
+    <b class="k">Sample files:</b>
+    <a class="dl" href="samples/sample_cdr_small.csv" download>⬇ sample_cdr_small.csv</a>
+    <a class="dl" href="samples/sample_cdr_medium.csv" download>⬇ sample_cdr_medium.csv</a>
     <ol>
-      <li>Click <b>Analyse network</b> on the pre-loaded data → number <b>9800000001</b> should rank #1 as hub.</li>
-      <li>Download <b>sample_cdr_medium.csv</b> → click <b>Upload CSV</b> → <b>Analyse</b>. Expected: two hubs, <b>9800000001</b> and <b>9611100001</b>, with handler <b>9622200002</b> bridging the two syndicates. About 120 random background numbers fall to the bottom.</li>
-      <li>Try your own export: any CSV with caller, receiver, date-time and duration columns works.</li>
+      <li>Click <b>Analyse network</b> on the pre-loaded data. Expected: <b>9800000001</b> ranks #1 as the hub.</li>
+      <li>Upload the <b>medium</b> file. Expected: two hubs, <b>9800000001</b> and <b>9611100001</b>, while 120 random numbers fall to the bottom.</li>
     </ol>
   </div>
   <textarea id="cdr" spellcheck="false"></textarea>
   <div>
     <button id="run">Analyse network</button>
-    <label class="btn secondary" style="background:var(--panel2);color:var(--text);border:1px solid var(--line)">Upload CSV<input type="file" id="file" accept=".csv,.txt" hidden></label>
+    <label class="btn secondary">Upload CSV<input type="file" id="file" accept=".csv,.txt" hidden></label>
     <button class="secondary" id="reset">Reload sample</button>
   </div>
+  <div class="status">CSV columns: caller, receiver, datetime, duration_sec</div>
   <div id="st" class="status"></div>
-  <div id="graph" style="margin-top:12px"></div>
-  <p class="status">Node size = betweenness (broker score). Colour: <span style="color:#ff6b6b">● suspected hub</span> <span style="color:#f5a524">● broker</span> <span style="color:#3ba7ff">● courier / peripheral</span> <span style="color:#9aa8c3">● other</span></p>
+  <div id="graph" style="margin-top:10px"></div>
+  <p class="status"><span style="color:#c62828">●</span> hub &nbsp; <span style="color:#d97706">●</span> handler &nbsp; <span style="color:#1d5fd1">●</span> courier &nbsp; <span style="color:#9aa3b5">●</span> other &nbsp;·&nbsp; node size = broker score</p>
   <div id="out"></div>
 </section>
 
 <section>
-  <h2>AI technologies used on this page</h2>
+  <h2>AI approach</h2>
   <table class="tech">
-    <tr><th>Technology</th><th>What it does here</th></tr>
-    <tr><td>Graph analytics</td><td>Each phone number becomes a node and each call an edge, so the CDR becomes a social network.</td></tr>
-    <tr><td>Betweenness centrality (Brandes algorithm)</td><td>Finds numbers that sit on the shortest paths between groups, which is how brokers and handlers show up.</td></tr>
-    <tr><td>Degree centrality</td><td>Counts unique contacts to spot hubs.</td></tr>
-    <tr><td>Behavioural feature scoring</td><td>Night-call ratio and short-call ratio are combined with network position into a weighted risk score, a simple explainable model.</td></tr>
-    <tr><td>Rule-based role inference</td><td>Handler = night-active, short calls, 3+ contacts. Hub = directs 2+ handlers but also has a daytime social circle.</td></tr>
-    <tr><td>Force-directed graph layout (vis-network)</td><td>Physics simulation that pulls connected numbers together so cells become visible.</td></tr>
+    <tr><td>Graph analytics</td><td>Numbers become nodes and calls become edges.</td></tr>
+    <tr><td>Betweenness centrality</td><td>Finds numbers that bridge groups (brokers).</td></tr>
+    <tr><td>Behavioural scoring</td><td>Night-call and short-call ratios are combined into a risk score.</td></tr>
+    <tr><td>Role inference</td><td>The hub directs 2+ handlers and also keeps a normal daytime circle.</td></tr>
   </table>
 </section>
 
 <section>
-  <h2>How to scale this up</h2>
+  <h2>How to scale</h2>
   <div class="scale">
-    <div class="card"><div class="lvl">Level 1 · Unit</div><h3>Python + NetworkX notebooks</h3><p>Same algorithms on a laptop for up to ~1 million CDR rows. Add Louvain community detection to split cells automatically.</p></div>
-    <div class="card"><div class="lvl">Level 2 · Zone</div><h3>Graph database</h3><p>Load all CDR, IPDR, bank and seizure data into Neo4j (Community edition is free) on an internal server. Officers query links across cases ("has this number appeared in any other FIR?").</p></div>
-    <div class="card"><div class="lvl">Level 3 · National</div><h3>Graph machine learning</h3><p>Train Graph Neural Networks (PyTorch Geometric) on past solved cases so the model learns the roles of kingpin, courier and mule. Link the model to NIDAAN offender data and run it on a secure GPU server.</p></div>
-    <div class="card"><div class="lvl">Always</div><h3>Governance</h3><p>Keep everything on-premise or on a government cloud (MeghRaj), keep audit logs of every query, and use role-based access.</p></div>
+    <div class="card"><div class="lvl">Unit</div><h3>Python + NetworkX</h3><p>Millions of CDR rows on a laptop, with Louvain to split cells.</p></div>
+    <div class="card"><div class="lvl">Zone</div><h3>Neo4j graph database</h3><p>Link CDR, bank and seizure data across all cases.</p></div>
+    <div class="card"><div class="lvl">National</div><h3>Graph neural networks</h3><p>Learn roles from solved cases, on a secure on-prem GPU.</p></div>
   </div>
 </section>
-
-<section>
-  <h2>Free tools for real casework</h2>
-  <table class="tools">
-    <tr><th>Tool</th><th>What it adds</th></tr>
-    <tr><td>Gephi</td><td>Handles 100k+ CDR edges, community detection (Louvain) to split a network into cells.</td></tr>
-    <tr><td>Python + NetworkX (Jupyter)</td><td>Scriptable centrality, common-contact and tower-dump overlap analysis.</td></tr>
-    <tr><td>KNIME Analytics</td><td>Drag-and-drop data cleaning and analysis of CDR/IPDR spreadsheets, no coding.</td></tr>
-    <tr><td>QGIS</td><td>Plot cell-tower locations from CDRs on a map to show movement.</td></tr>
-  </table>
-  <div class="note" style="margin-top:12px">Tip: run tower-dump overlap — numbers present at <b>two or more</b> seizure locations within the same time window are strong leads.</div>
-</section>
 </main>
-
 <script src="assets/common.js"></script>
 <script>
 const KING="9800000001", B1="9811100002", B2="9822200003";
@@ -147,11 +123,11 @@ document.getElementById("run").onclick=()=>{
     if(ctl>=2&&r.nightR>0.2&&r.nightR<0.8&&r.deg>=5){r.role="Suspected hub / supplier";r.score+=0.35;}});
   res.forEach(r=>r.score=Math.min(1,r.score));
   res.sort((x,y)=>y.score-x.score);
-  const col={"Suspected hub / supplier":"#ff6b6b","Broker / handler":"#f5a524","Courier / distributor":"#3ba7ff","Other":"#6b7a99"};
+  const col={"Suspected hub / supplier":"#c62828","Broker / handler":"#d97706","Courier / distributor":"#1d5fd1","Other":"#9aa3b5"};
   // graph
   const edgeCount={};rows.forEach(r=>{const k=[r.a,r.b].sort().join("|");edgeCount[k]=(edgeCount[k]||0)+1});
-  if(window.vis){const vn=new vis.DataSet(res.map(r=>({id:r.n,label:r.n.slice(-4),title:`${r.n}\n${r.role}\nContacts: ${r.deg}`,value:5+r.bc*200,color:col[r.role],font:{color:"#e6ecf7"}})));
-  const ve=new vis.DataSet(Object.entries(edgeCount).map(([k,c])=>{const[a,b]=k.split("|");return{from:a,to:b,value:c,color:{color:"#3a4a6d"}}}));
+  if(window.vis){const vn=new vis.DataSet(res.map(r=>({id:r.n,label:r.n.slice(-4),title:`${r.n}\n${r.role}\nContacts: ${r.deg}`,value:5+r.bc*200,color:col[r.role],font:{color:"#1c2433"}})));
+  const ve=new vis.DataSet(Object.entries(edgeCount).map(([k,c])=>{const[a,b]=k.split("|");return{from:a,to:b,value:c,color:{color:"#c3cbdb"}}}));
   new vis.Network(document.getElementById("graph"),{nodes:vn,edges:ve},{nodes:{shape:"dot",scaling:{min:8,max:40}},edges:{scaling:{min:1,max:6}},physics:{stabilization:{iterations:200}}});}
   else document.getElementById("graph").innerHTML="<p class='status' style='padding:10px'>Graph library could not load (offline?). Table below still works.</p>";
   const pill=r=>r.score>0.5?"high":r.score>0.3?"med":"low";

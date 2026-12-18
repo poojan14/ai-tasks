@@ -7,92 +7,67 @@
 </head>
 <body>
 <div class="hero"><div class="wrap">
-  <div class="kicker">Use case 3</div>
+  <div class="kicker">Use case 3 · Computer vision</div>
   <h1>Drone &amp; Field Imagery</h1>
-  <p>Computer vision turns hours of drone, CCTV and satellite footage into counted, labelled objects — and helps map illicit poppy and cannabis patches hidden inside legitimate crops or forest.</p>
+  <p>AI counts people and vehicles in surveillance photos and maps green crop patches in overhead images.</p>
 </div></div>
-
 <main class="wrap">
-<section class="grid">
-  <div class="card"><h3>Problem</h3><p>Surveillance of a hand-off point or a 50-acre hill tract produces more imagery than any team can review.</p></div>
-  <div class="card"><h3>AI approach</h3><p><b>Object detection (DETR)</b> boxes and labels people, cars, bikes, trucks. A <b>vegetation index (ExG)</b> separates green crop from soil to estimate cultivated area.</p></div>
-  <div class="card"><h3>Outcome</h3><p>Counts and annotated frames for the surveillance log; area estimates to plan destruction drives and verify with ground teams.</p></div>
-</section>
-
 <section class="demo">
-  <h2>A. Detect objects in a surveillance photo</h2>
-  <p class="status">Upload a drone / CCTV / street photo (stays on your computer). Model ≈ 45 MB, downloads on first run.</p>
-  <label class="btn">Upload photo<input type="file" id="imgFile" accept="image/*" hidden></label>
-  <button class="secondary" id="sampleBtn">Use sample street photo</button>
-  <label class="status" style="display:inline-block;margin-left:8px">Min confidence <input type="range" id="thr" min="0.5" max="0.95" step="0.05" value="0.8"> <span id="thrV">0.80</span></label>
-  <div class="kit"><h3>Test kit</h3>
-    <a class="dl" href="https://huggingface.co/datasets/Xenova/transformers.js-docs/resolve/main/city-streets.jpg" target="_blank" rel="noopener">⬇ Sample street photo (open, then Save image)</a>
+  <h2>A · Detect objects in a photo</h2>
+  <div class="kit">
+    <b class="k">Sample:</b>
+    <a class="dl" href="https://huggingface.co/datasets/Xenova/transformers.js-docs/resolve/main/city-streets.jpg" target="_blank" rel="noopener">⬇ street photo</a>
     <ol>
-      <li>Click <b>Use sample street photo</b>. Expected: boxes and counts for <b>person</b>, <b>car</b> and <b>traffic light</b>.</li>
-      <li>Move the confidence slider to 0.6 and run again. You get more objects but more false alarms, which is the precision vs. recall trade-off.</li>
-      <li>Try your own drone or CCTV still (JPG/PNG). Overhead views of cars and people work best from about 30–60 m height.</li>
+      <li>Click <b>Use sample photo</b>. Expected: about 22 objects, including people, cars, traffic lights and bicycles.</li>
+      <li>Lower the confidence to 0.6 to get more detections and more false alarms.</li>
     </ol>
   </div>
+  <label class="btn">Upload photo<input type="file" id="imgFile" accept="image/*" hidden></label>
+  <button class="secondary" id="sampleBtn">Use sample photo</button>
+  <label class="status" style="display:inline-block;margin-left:8px">Confidence <input type="range" id="thr" min="0.5" max="0.95" step="0.05" value="0.8"> <span id="thrV">0.80</span></label>
+  <div class="status">Model ≈ 45 MB, downloads on first run.</div>
   <div id="st" class="status"></div>
-  <canvas id="cv" style="margin-top:10px;display:none"></canvas>
+  <canvas id="cv" style="margin-top:8px;display:none"></canvas>
   <div id="counts"></div>
 </section>
 
 <section class="demo">
-  <h2>B. Map green cultivation patches</h2>
-  <p class="status">Upload an overhead (drone / satellite screenshot) image. Pixels where green dominates (Excess-Green index) are painted orange and the share of the frame is estimated. A synthetic field is used if you have no image.</p>
-  <label class="btn">Upload overhead image<input type="file" id="vegFile" accept="image/*" hidden></label>
-  <button class="secondary" id="vegSample">Use sample drone field</button>
-  <div class="kit"><h3>Test kit</h3>
-    <a class="dl" href="samples/sample_drone_field.jpg" download>⬇ sample_drone_field.jpg (synthetic overhead image)</a>
+  <h2>B · Map green cultivation patches</h2>
+  <div class="kit">
+    <b class="k">Sample:</b>
+    <a class="dl" href="samples/sample_drone_field.jpg" download>⬇ sample_drone_field.jpg</a>
     <ol>
-      <li>Click <b>Use sample drone field</b>. Expected: 5 rectangular crop plots and 3 isolated trees are painted orange, about 40% green cover (≈1.1 ha at 200 m frame width).</li>
-      <li>Set frame width to <b>200 m</b>. The page converts the cover into hectares and acres.</li>
-      <li>Drag <b>Sensitivity</b>. Low values also pick up dry grass; high values keep only dense green crop.</li>
-      <li>For real tests, take a screenshot from Google Earth or Copernicus Browser over a farm area and upload it.</li>
+      <li>The sample loads automatically. Expected: about 40% green cover, roughly 1.1 ha at 200 m frame width.</li>
+      <li>Drag <b>Sensitivity</b>, or upload a Google Earth screenshot of farmland.</li>
     </ol>
   </div>
+  <label class="btn">Upload overhead image<input type="file" id="vegFile" accept="image/*" hidden></label>
+  <button class="secondary" id="vegSample">Use sample field</button>
   <label class="status" style="display:inline-block;margin-left:8px">Sensitivity <input type="range" id="exg" min="5" max="60" value="20"> <span id="exgV">20</span></label>
-  <label class="status" style="display:inline-block;margin-left:8px">Frame width on ground (m) <input type="text" id="gw" value="200" style="width:80px;display:inline-block"></label>
-  <div class="row" style="margin-top:10px"><canvas id="vegIn"></canvas><canvas id="vegOut"></canvas></div>
+  <label class="status" style="display:inline-block;margin-left:8px">Frame width (m) <input type="text" id="gw" value="200" style="width:70px;display:inline-block"></label>
+  <div class="row" style="margin-top:8px"><canvas id="vegIn"></canvas><canvas id="vegOut"></canvas></div>
   <div id="vegSt" class="status"></div>
 </section>
 
 <section>
-  <h2>AI technologies used on this page</h2>
+  <h2>AI approach</h2>
   <table class="tech">
-    <tr><th>Technology</th><th>What it does here</th></tr>
-    <tr><td>Computer vision: object detection</td><td>Finds and boxes each object in an image and names it (person, car, truck, motorcycle…).</td></tr>
-    <tr><td>DETR (DEtection TRansformer, ResNet-50)</td><td>Facebook AI's model that combines a CNN with a Transformer. It was trained on the COCO dataset (80 object classes) and runs in the browser via Transformers.js / ONNX.</td></tr>
-    <tr><td>Confidence thresholding</td><td>Keeps only detections above your chosen certainty.</td></tr>
-    <tr><td>Spectral vegetation index (ExG = 2G − R − B)</td><td>A pixel-level remote-sensing index that separates live vegetation from soil in RGB images. It is the RGB version of NDVI.</td></tr>
-    <tr><td>Image segmentation (threshold mask)</td><td>Turns the index into a crop / not-crop mask and converts the pixel share into an area.</td></tr>
+    <tr><td>Object detection (DETR)</td><td>A Transformer vision model trained on 80 COCO classes.</td></tr>
+    <tr><td>Confidence threshold</td><td>Trades missed objects against false alarms.</td></tr>
+    <tr><td>Vegetation index (ExG)</td><td>2G − R − B separates live crop from soil, like an RGB version of NDVI.</td></tr>
+    <tr><td>Segmentation mask</td><td>Turns pixel share into hectares and acres.</td></tr>
   </table>
 </section>
 
 <section>
-  <h2>How to scale this up</h2>
+  <h2>How to scale</h2>
   <div class="scale">
-    <div class="card"><div class="lvl">Level 1 · Custom detector</div><h3>Train YOLO on your own images</h3><p>Label 500–1,000 drone photos of poppy capsules, cannabis plots, packet bundles or boats. Fine-tune YOLOv8/YOLO11 (free) on one GPU. It runs in real time on drone video.</p></div>
-    <div class="card"><div class="lvl">Level 2 · Satellite crop mapping</div><h3>Time-series classification</h3><p>Use Sentinel-2 NDVI curves (Google Earth Engine) with a Random Forest or deep learning classifier. Poppy has a unique growth and flowering signature in Jan–Mar, so you can map whole districts every 5 days.</p></div>
-    <div class="card"><div class="lvl">Level 3 · Live surveillance</div><h3>Edge AI + video analytics</h3><p>Run detection on an NVIDIA Jetson on the drone or a checkpost camera. Add ANPR (number-plate reading) and object tracking to flag repeat vehicles across locations.</p></div>
-    <div class="card"><div class="lvl">National</div><h3>Shared geo-intelligence</h3><p>Combine detections with ISRO Bhuvan layers and state crop records in one GIS dashboard. Then plan destruction drives and verify on the ground.</p></div>
+    <div class="card"><div class="lvl">Custom model</div><h3>Train YOLO</h3><p>On your own drone photos of poppy, cannabis and packets.</p></div>
+    <div class="card"><div class="lvl">Satellite</div><h3>Sentinel-2 time series</h3><p>Classify poppy by its Jan–Mar growth curve in Earth Engine.</p></div>
+    <div class="card"><div class="lvl">Live</div><h3>Edge AI + ANPR</h3><p>Detection on a drone or checkpost (Jetson), plus number-plate tracking.</p></div>
   </div>
 </section>
-
-<section>
-  <h2>Free tools for imagery work</h2>
-  <table class="tools">
-    <tr><th>Tool</th><th>Use</th></tr>
-    <tr><td>Google Earth Engine</td><td>Sentinel-2 time series; poppy shows a distinct NDVI curve and flowering signal Jan–Mar.</td></tr>
-    <tr><td>ISRO Bhuvan</td><td>Indian satellite layers and land-use maps; good base map for raid planning.</td></tr>
-    <tr><td>Copernicus Browser</td><td>Free 10 m Sentinel-2 imagery every ~5 days, NDVI visualisation in one click.</td></tr>
-    <tr><td>QGIS</td><td>Measure plot areas, overlay village boundaries, export maps for briefings.</td></tr>
-    <tr><td>Roboflow / YOLO (open source)</td><td>Train a custom detector (e.g. poppy capsules, packet bundles) on your own labelled photos.</td></tr>
-  </table>
-</section>
 </main>
-
 <script src="assets/common.js"></script>
 <script>
 const st=document.getElementById("st"),cv=document.getElementById("cv"),ctx=cv.getContext("2d");
@@ -112,10 +87,10 @@ async function detect(img,src){
     res.forEach(r=>{
       counts[r.label]=(counts[r.label]||0)+1;
       const {xmin,ymin,xmax,ymax}=r.box;const x=xmin*W,y=ymin*H,w=(xmax-xmin)*W,h=(ymax-ymin)*H;
-      const c=/person/.test(r.label)?"#ff6b6b":/car|truck|bus|motorcycle|bicycle/.test(r.label)?"#f5a524":"#3ba7ff";
+      const c=/person/.test(r.label)?"#c62828":/car|truck|bus|motorcycle|bicycle/.test(r.label)?"#d97706":"#1d5fd1";
       ctx.strokeStyle=c;ctx.strokeRect(x,y,w,h);
       const t=`${r.label} ${(r.score*100).toFixed(0)}%`;ctx.fillStyle=c;ctx.fillRect(x,y-18,ctx.measureText(t).width+8,18);
-      ctx.fillStyle="#111";ctx.fillText(t,x+4,y-4);
+      ctx.fillStyle="#fff";ctx.fillText(t,x+4,y-4);
     });
     document.getElementById("counts").innerHTML=`<table><tr><th>Object</th><th>Count</th></tr>${Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<tr><td>${k}</td><td>${v}</td></tr>`).join("")||"<tr><td colspan=2>Nothing above threshold — lower the confidence slider.</td></tr>"}</table>`;
     setStatus(st,`Detected ${res.length} objects ✓`);
@@ -148,7 +123,7 @@ function veg(){
   const d=vic.getImageData(0,0,W,H),o=voc.createImageData(W,H),t=+exg.value;let n=0;
   for(let i=0;i<d.data.length;i+=4){
     const r=d.data[i],g=d.data[i+1],b=d.data[i+2],e=2*g-r-b;
-    if(e>t){o.data[i]=245;o.data[i+1]=165;o.data[i+2]=36;n++;}
+    if(e>t){o.data[i]=217;o.data[i+1]=119;o.data[i+2]=6;n++;}
     else{const y=(r+g+b)/3*0.5;o.data[i]=o.data[i+1]=o.data[i+2]=y;}
     o.data[i+3]=255;
   }

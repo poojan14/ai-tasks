@@ -1,33 +1,27 @@
 // Shared header, footer and AI model loader for all pages
 const PAGES = [
-  ["index.html", "Home"],
-  ["intel.html", "CDR & Networks"],
-  ["cyber.html", "Chat & Crypto"],
-  ["field.html", "Drone & Imagery"],
-  ["casework.html", "Case Work & NDPS"]
+  ["intel.html", "1 · CDR & Networks"],
+  ["cyber.html", "2 · Chat & Crypto"],
+  ["field.html", "3 · Drone & Imagery"]
 ];
 
 (function renderChrome() {
-  const here = location.pathname.split("/").pop() || "index.html";
+  let here = location.pathname.split("/").pop() || "intel.html";
+  if (here === "index.html") here = "intel.html";
   const header = document.createElement("header");
   header.className = "top";
   header.innerHTML = `<div class="wrap">
-    <a class="brand" href="index.html"><span class="badge">NCB</span> AI Field Lab</a>
+    <a class="brand" href="intel.html"><span class="badge">NCB</span> AI Field Lab</a>
     <nav class="main">${PAGES.map(([h, t]) =>
       `<a href="${h}" class="${h === here ? "active" : ""}">${t}</a>`).join("")}</nav></div>`;
   document.body.prepend(header);
-
   const idx = PAGES.findIndex(p => p[0] === here);
   const prev = PAGES[idx - 1], next = PAGES[idx + 1];
   const footer = document.createElement("footer");
   footer.innerHTML = `<div class="wrap">
-    <div class="pager">
-      <span>${prev ? `<a href="${prev[0]}">← ${prev[1]}</a>` : ""}</span>
-      <span>${next ? `<a href="${next[0]}">${next[1]} →</a>` : ""}</span>
-    </div>
-    <p>Training showcase only. All demos run <b>inside your browser</b> — no text, image or audio you enter is uploaded anywhere.
-    AI models are downloaded once from the Hugging Face CDN and cached. Use only dummy / sanitised data on public machines.
-    Legal references are for training — always follow current NDPS Act provisions, court rulings and departmental SOPs.</p>
+    <div class="pager"><span>${prev ? `<a href="${prev[0]}">← ${prev[1]}</a>` : ""}</span>
+    <span>${next ? `<a href="${next[0]}">${next[1]} →</a>` : ""}</span></div>
+    All demos run inside your browser — nothing you enter is uploaded. Sample data is dummy. AI output is a lead, not evidence.
   </div>`;
   document.body.append(footer);
 })();
